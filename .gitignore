@@ -1,5 +1,9 @@
-target/
+backend/target/
+backend/data/
 data/
+target/
+frontend/node_modules/
+frontend/dist/
 .env.local
 *.log
 .vscode/

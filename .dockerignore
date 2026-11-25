@@ -1,12 +1,12 @@
 .git
 .github
 .vscode
-target/
-data/
+**/target/
+**/data/
+**/node_modules/
+frontend/dist/
 *.log
 .env.local
-backend/
-frontend/
 docs/
 INICIAR.ps1
 INICIAR.bat

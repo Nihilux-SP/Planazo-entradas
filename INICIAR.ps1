@@ -69,7 +69,7 @@ if (-not $mvn) {
     throw "No se encontro Maven. Instalalo o usa INICIAR.bat con Maven en el PATH."
 }
 
-Write-Host "Arrancando Spring Boot en http://localhost:8080 ..." -ForegroundColor Cyan
-Write-Host "API docs: http://localhost:8080/api/health" -ForegroundColor Green
+Write-Host "Arrancando Spring Boot (backend/) en http://localhost:8080 ..." -ForegroundColor Cyan
+Write-Host "API health: http://localhost:8080/api/health" -ForegroundColor Green
 Start-Process "http://localhost:8080"
-& $mvn.Source spring-boot:run
+& $mvn.Source -f (Join-Path $root "backend\pom.xml") spring-boot:run
