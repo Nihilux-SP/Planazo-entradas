@@ -4,7 +4,7 @@ WORKDIR /build
 COPY backend/pom.xml ./backend/pom.xml
 COPY backend/src ./backend/src
 COPY frontend ./frontend
-RUN mvn -q -f backend/pom.xml -DskipTests package
+RUN mvn -q -f backend/pom.xml -DskipTests -DskipFrontendTests=true package
 
 # --- 2. Imagen de ejecución: API + web en el mismo puerto ---
 FROM eclipse-temurin:25-jre

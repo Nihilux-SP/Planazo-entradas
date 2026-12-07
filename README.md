@@ -6,11 +6,13 @@ Marketplace responsive para descubrir y reservar entradas de conciertos, teatro 
 
 ```text
 backend/                 API Spring Boot, H2, JWT y pruebas
-  pom.xml                Compila el backend y copia frontend/ al JAR
+  pom.xml                Compila el backend, copia frontend/ al JAR y ejecuta ambas suites
   src/main/java/         Controladores, modelos y configuración
   src/main/resources/    application.properties
   src/test/java/         Pruebas de integración de la API
 frontend/                Interfaz web (index.html, app.js, styles.css)
+  tests/                 Pruebas de interfaz con Vitest + jsdom
+.github/workflows/ci.yml Integración continua de backend y frontend
 docs/                    Despliegue y estudio de costes en euros
 Dockerfile               Construye backend + frontend en una sola imagen
 render.yaml              Blueprint de Render
@@ -28,11 +30,35 @@ mvn -f backend/pom.xml spring-boot:run
 Abre <http://localhost:8080>. También puedes empaquetar y ejecutar el JAR:
 
 ```powershell
-mvn -f backend/pom.xml clean package -DskipTests
+mvn -f backend/pom.xml clean package -DskipTests -DskipFrontendTests=true
 java -jar backend/target/entradas-app-0.0.1-SNAPSHOT.jar
 ```
 
 El script `INICIAR.bat` / `INICIAR.ps1` crea un `.env.local` (no versionado) con el `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` y un `JWT_SECRET` aleatorio, los carga en el entorno y arranca el backend.
+
+## Pruebas automáticas y CI
+
+El backend tiene pruebas de integración con `MockMvc` en `backend/src/test/java` y el frontend una suite con **Vitest + jsdom** en `frontend/tests`. La suite del frontend carga el `index.html` y el `app.js` reales y comprueba catálogo, filtros, favoritos, reservas, login, escapado de HTML y que los IDs usados por el JavaScript existan en el DOM.
+
+`frontend-maven-plugin` integra ambas suites en el ciclo de Maven, así que un solo comando ejecuta backend y frontend:
+
+```powershell
+mvn -f backend/pom.xml verify
+```
+
+Otros comandos útiles:
+
+```powershell
+# Solo backend, sin descargar Node ni ejecutar el frontend
+mvn -f backend/pom.xml -DskipFrontendTests=true test
+
+# Frontend en modo watch (desarrollo)
+cd frontend
+npm install
+npm run test:watch
+```
+
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada push y en cada pull request. Lanza dos jobs en paralelo con Maven —backend (`verify`) y frontend (`test` con Vitest)—, configura Java 25, cachea Maven y Node, y publica los informes como artefactos (`backend/target/surefire-reports` y `frontend/test-results`).
 
 ## Funcionalidades
 

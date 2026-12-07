@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Maven)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Ejecutar tests del backend
+        run: mvn -B -ntp -f backend/pom.xml -DskipFrontendTests=true verify
+
+      - name: Publicar informes del backend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-backend
+          path: backend/target/surefire-reports/
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend (Maven + Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Cachear Node y dependencias del frontend
+        uses: actions/cache@v4
+        with:
+          path: |
+            frontend/node
+            frontend/node_modules
+            ~/.npm
+          key: frontend-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json', 'backend/pom.xml') }}
+          restore-keys: |
+            frontend-${{ runner.os }}-
+
+      - name: Ejecutar tests del frontend
+        run: mvn -B -ntp -f backend/pom.xml -Dmaven.test.skip=true test
+
+      - name: Publicar informes del frontend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-frontend
+          path: frontend/test-results/
+          if-no-files-found: ignore

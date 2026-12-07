@@ -1,0 +1,16 @@
+{
+  "name": "planazo-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas automáticas de la interfaz web de Planazo",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --reporter=default --reporter=junit --outputFile=test-results/junit.xml",
+    "test:watch": "vitest",
+    "check": "node --check app.js"
+  },
+  "devDependencies": {
+    "jsdom": "25.0.1",
+    "vitest": "2.1.8"
+  }
+}

@@ -4,6 +4,9 @@
 **/target/
 **/data/
 **/node_modules/
+frontend/node/
+frontend/tests/
+frontend/test-results/
 frontend/dist/
 *.log
 .env.local
