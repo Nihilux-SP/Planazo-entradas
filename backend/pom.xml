@@ -14,7 +14,7 @@
     <version>0.0.1-SNAPSHOT</version>
     <properties>
         <java.version>25</java.version>
-        <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
+        <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <node.version>v24.20.0</node.version>
         <npm.version>11.19.0</npm.version>
         <!-- Permite compilar el JAR sin descargar Node ni ejecutar la suite del frontend. -->
