@@ -5,16 +5,47 @@ updates:
     directory: "/backend"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      maven-menores:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    # Spring Boot 4 es una migración mayor: se revisa manualmente.
+    ignore:
+      - dependency-name: "org.springframework.boot:*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      npm-menores:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    # Vitest 5 y jsdom 31 requieren subir la versión de Node y validar la suite.
+    ignore:
+      - dependency-name: "vitest"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "jsdom"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"
