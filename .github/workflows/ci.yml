@@ -73,7 +73,7 @@ jobs:
         run: mvn -B -ntp -f backend/pom.xml -Dmaven.test.skip=true test
 
       - name: Configurar Node 24 para la auditoría
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
