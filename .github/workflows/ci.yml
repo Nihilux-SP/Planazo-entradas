@@ -72,6 +72,15 @@ jobs:
       - name: Ejecutar tests del frontend
         run: mvn -B -ntp -f backend/pom.xml -Dmaven.test.skip=true test
 
+      - name: Configurar Node 24 para la auditoría
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Auditar dependencias del frontend
+        working-directory: frontend
+        run: npm run audit
+
       - name: Publicar informes del frontend
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,3 +88,17 @@ jobs:
           name: informes-frontend
           path: frontend/test-results/
           if-no-files-found: ignore
+
+  dependencias:
+    name: Dependencias (OSV-Scanner)
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    with:
+      scan-args: |-
+        --recursive
+        ./
+      upload-sarif: false
+      fail-on-vuln: true

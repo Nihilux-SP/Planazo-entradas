@@ -1,0 +1,20 @@
+# Exclusiones justificadas del análisis de dependencias (OSV-Scanner).
+# Se revisan al caducar: si Spring Boot 3.5 sigue sin parche, valorar migrar a Spring Boot 4.
+
+# SSE: Planazo no expone ningún endpoint de Server-Sent Events ni renderiza fragmentos SSE.
+[[IgnoredVulns]]
+id = "GHSA-j9f9-w8pj-32f8"
+effectiveUntil = 2027-06-30
+reason = "La aplicación no usa Server-Sent Events (SSE)."
+
+# XsltView: la aplicación no configura vistas XSLT; la API devuelve JSON.
+[[IgnoredVulns]]
+id = "GHSA-pc63-qcmh-9cmg"
+effectiveUntil = 2027-06-30
+reason = "La aplicación no usa XsltView."
+
+# EscapedErrors: no se renderizan errores de BindingResult en HTML.
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+effectiveUntil = 2027-06-30
+reason = "La API devuelve JSON y no renderiza EscapedErrors."

@@ -1,6 +1,6 @@
 # Planazo · Spring Boot
 
-Marketplace responsive para descubrir y reservar entradas de conciertos, teatro y cine. La API REST y la interfaz web se sirven desde el mismo puerto de **Spring Boot 3.5.6 / Java 25**, pero el código está separado en dos carpetas.
+Marketplace responsive para descubrir y reservar entradas de conciertos, teatro y cine. La API REST y la interfaz web se sirven desde el mismo puerto de **Spring Boot 3.5.16 / Java 25**, pero el código está separado en dos carpetas.
 
 ## Estructura del proyecto
 
@@ -12,7 +12,8 @@ backend/                 API Spring Boot, H2, JWT y pruebas
   src/test/java/         Pruebas de integración de la API
 frontend/                Interfaz web (index.html, app.js, styles.css)
   tests/                 Pruebas de interfaz con Vitest + jsdom
-.github/workflows/ci.yml Integración continua de backend y frontend
+.github/workflows/ci.yml Integración continua de backend, frontend y dependencias
+.github/dependabot.yml    Actualizaciones automáticas de Maven, npm y Actions
 docs/                    Despliegue y estudio de costes en euros
 Dockerfile               Construye backend + frontend en una sola imagen
 render.yaml              Blueprint de Render
@@ -58,7 +59,31 @@ npm install
 npm run test:watch
 ```
 
-El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada push y en cada pull request. Lanza dos jobs en paralelo con Maven —backend (`verify`) y frontend (`test` con Vitest)—, configura Java 25, cachea Maven y Node, y publica los informes como artefactos (`backend/target/surefire-reports` y `frontend/test-results`).
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada push y en cada pull request. Lanza tres jobs en paralelo: backend (`verify`), frontend (`test` con Vitest y `npm audit`) y dependencias (OSV-Scanner). Configura Java 25, cachea Maven y Node, y publica los informes como artefactos (`backend/target/surefire-reports`, `frontend/test-results` y el SARIF de OSV).
+
+## Análisis de dependencias
+
+El proyecto analiza las dependencias del backend y del frontend en cada push:
+
+- **OSV-Scanner** revisa `backend/pom.xml` (incluidas las dependencias transitivas resueltas) y `frontend/package-lock.json`. El job `Dependencias` falla si encuentra una vulnerabilidad no excluida.
+- **`npm audit --audit-level=high`** se ejecuta en el job `Frontend` y falla ante vulnerabilidades altas o críticas.
+- **Dependabot** ([`.github/dependabot.yml`](.github/dependabot.yml)) revisa cada semana Maven (`backend/pom.xml`), npm (`frontend/package.json`) y las propias GitHub Actions, y abre pull requests con las actualizaciones. Sus alertas aparecen en la pestaña **Security** del repositorio.
+
+Las exclusiones justificadas viven en [`backend/osv-scanner.toml`](backend/osv-scanner.toml). Cada exclusión incluye un motivo y una fecha de caducidad para que se revise periódicamente; por ejemplo, se excluyen avisos de Spring Framework que solo afectan a Server-Sent Events o a vistas XSLT, funciones que Planazo no usa.
+
+Para ejecutar el análisis en local:
+
+```powershell
+# Vulnerabilidades de npm
+cd frontend
+npm ci
+npm run audit
+
+# OSV-Scanner (binario en https://github.com/google/osv-scanner/releases)
+osv-scanner scan source -r .
+```
+
+Además, el backend usa Spring Boot 3.5.16 con parches explícitos de Tomcat (10.1.62), Jackson (2.21.9) y Log4j (2.25.6) para incorporar las correcciones de seguridad más recientes de esas ramas.
 
 ## Funcionalidades
 
